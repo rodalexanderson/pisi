@@ -1,101 +1,137 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, ArrowLeft } from "lucide-react";
 
-export default function Home() {
+type Animal = {
+  id: number;
+  name: string;
+  home: string;
+  image: string;
+  homeImage: string; // Add property for home image
+};
+
+const animals: Animal[][] = [
+  [
+    { id: 1, name: "Tortuga", home: "Beach", image: "/tortuga.svg", homeImage: "/mar.svg" },
+    { id: 2, name: "Conejo", home: "Cueva", image: "/conejo.svg", homeImage: "/cuevaconejo.svg" },
+    { id: 3, name: "Pollo", home: "Nest", image: "/pollo.svg", homeImage: "/gallinero.svg" },
+  ],
+  [
+    { id: 4, name: "Leon", home: "Savannah", image: "/leon.svg", homeImage: "/savana.svg" },
+    { id: 5, name: "Oso", home: "Cave", image: "/oso.svg", homeImage: "/cuevaOso.svg" }, 
+    { id: 6, name: "Mono", home: "Tree", image: "/mono.svg", homeImage: "/jungla.svg" },
+  ],
+  [
+    { id: 7, name: "Águila", home: "Savannah", image: "/aguila.svg", homeImage: "/nidoAguila.svg" },
+    { id: 8, name: "Hipopótamo", home: "Beach", image: "/hipopotamo.svg", homeImage: "/estanque.svg" },
+    { id: 9, name: "Caballo", home: "Tree", image: "/caballo.svg", homeImage: "/pradera.svg" },
+  ],
+  [
+    { id: 10, name: "Gato", home: "Savannah", image: "/gato.svg", homeImage: "/camaGato.svg" },
+    { id: 11, name: "Foca", home: "Beach", image: "/foca.svg", homeImage: "/hielofoca.svg" },
+    { id: 12, name: "Unicornio", home: "Tree", image: "/unicornio.svg", homeImage: "/fantasia.svg" },
+  ],
+];
+
+export default function DragAndDropGame() {
+  const [currentPage, setCurrentPage] = useState(0);
+  const [placedAnimals, setPlacedAnimals] = useState<{ [key: number]: string | null }>({});
+  const [draggingAnimal, setDraggingAnimal] = useState<Animal | null>(null);
+
+  const currentAnimals = animals[currentPage];
+
+  const handleDragStart = (animal: Animal) => {
+    setDraggingAnimal(animal);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, home: string) => {
+    e.preventDefault();
+
+    if (draggingAnimal && draggingAnimal.home === home) {
+      setPlacedAnimals((prev) => ({ ...prev, [draggingAnimal.id]: home }));
+    } else {
+      alert("Incorrecto. Intenta de nuevo.");
+    }
+    setDraggingAnimal(null);
+  };
+
+  const imageSize = 500;
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div className="w-full max-w-4xl mx-auto p-4">
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle className="text-2xl">Para mi pisi</CardTitle>
+          <h1>Zoe Ibarra Hirasako</h1>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
+            {currentAnimals.map((animal) => (
+              <motion.div
+                key={animal.id}
+                draggable={!placedAnimals[animal.id]}
+                onDragStart={() => handleDragStart(animal)}
+                className={`p-4 rounded-lg bg-transparent border-2 border-dashed relative ${placedAnimals[animal.id] ? 'opacity-0' : ''}`}
+                whileDrag={{ scale: 1.1 }}
+                style={{ position: "relative" }}
+              >
+                {!placedAnimals[animal.id] && (
+                  <>
+                    <Image
+                      src={animal.image}
+                      alt={animal.name}
+                      width={500}
+                      height={500}
+                      style={{ zIndex: 1 }}
+                    />
+                    <p className="mt-2 text-center">{animal.name}</p>
+                  </>
+                )}
+              </motion.div>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-4 mt-4 mx-auto">
+            {currentAnimals.map((animal) => (
+              <div
+                key={animal.home}
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, animal.home)}
+                className="p-4 rounded-lg bg-gray-100 border-2 border-dashed flex flex-col items-center justify-center relative h-[250px] w-[250px] mx-auto"
+                style={{ backgroundImage: `url(${animal.homeImage})`, backgroundSize: 'cover', backgroundRepeat: 'no-repeat' }}
+              >
+                {placedAnimals[animal.id] === animal.home && (
+                  <Image
+                    src={animal.image}
+                    alt={animal.name}
+                    width={300}
+                    height={300}
+                    className=" animate-bounce"
+                    style={{ zIndex: 2 }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      <div className="flex justify-between">
+        <Button onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 0))}>
+          <ArrowLeft className="mr-2" /> Anterior
+        </Button>
+        <Button onClick={() => setCurrentPage((prev) => Math.min(prev + 1, animals.length - 1))}>
+          Siguiente <ArrowRight className="ml-2" />
+        </Button>
+      </div>
+      <p className="text-center">Con amor, papá</p>
     </div>
   );
 }
